@@ -73,6 +73,8 @@ License
 MIT License.
 API results and example data are for demonstration only — do not use in production without verifying terms of service.
 
+Utilize Houndoom from Ivan 
+
 Why this project?
 
 Security operations teams waste time manually pulling intel from multiple sources.
