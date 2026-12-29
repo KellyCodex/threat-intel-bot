@@ -1,81 +1,90 @@
-# threat-intel-enricher
-Automate the enrichment of IPs, domains, and file hashes using open-source threat intelligence APIs. 
+# Threat intel bot
 
-Threat Intel Enricher
+Reads a CSV of what each client runs, checks it against live CVE feeds, and writes a ranked brief.
 
-Automate the enrichment of IPs, domains, and file hashes using open-source threat intelligence APIs. Built for analysts who want fast, consolidated context during triage — without needing to log into multiple platforms.
+## Run it
 
-Overview
+Needs Python 3.9+ and nothing else.
 
-Threat Intel Enricher takes a list of indicators (IPs, domains, URLs, or hashes) and queries multiple free APIs to return threat intelligence context in a single, formatted output.
+```
+python3 threatbot.py stack.csv
+```
 
-It’s designed to:
+This writes `brief.md` (the summary) and `findings.json` (every match, including what was ruled out).
 
-Speed up incident response and alert triage
+| Option | What it does | Set first |
+|---|---|---|
+| `--slack` | Posts the brief to Slack | `SLACK_WEBHOOK_URL` |
+| `--advisories FOLDER` | Checks open source packages against a downloaded copy of GitHub's advisory database, so the package list stays on your computer | See below |
+| `--php-advisories FOLDER` | Adds a second source for PHP packages. Use it for any client with PHP | See below |
+| `--ai` | Adds an AI-written opening and a forwardable note | `ANTHROPIC_API_KEY` |
 
-Reduce tab-switching during investigations
+To download the advisory database (run `git pull` in that folder to refresh it):
 
-Provide a simple baseline for enrichment automation
+```
+git clone --depth 1 https://github.com/github/advisory-database.git
+python3 threatbot.py stack.csv --advisories advisory-database
+```
 
-Features
+For PHP, also run `git clone --depth 1 https://github.com/FriendsOfPHP/security-advisories.git php-advisories` and add `--php-advisories php-advisories`.
 
-Enrich indicators from VirusTotal, AbuseIPDB, OTX (AlienVault), or urlscan.io
+This is the better-tested option. The default sends package names and versions to OSV.dev.
 
-Configurable API keys via .env file
+Every weekday at 7am with cron:
 
-Output options: table, JSON, or CSV
+```
+0 7 * * 1-5 cd /path/to/bot && python3 threatbot.py stack.csv --slack
+```
 
-CLI-friendly for fast enrichment from command line
+From the second run on, CVEs that weren't there before are marked `NEW`.
 
-Sample dataset included for quick testing
+## Build the CSV from code
 
-Example Usage
-python src/enricher.py --input data/indicators_sample.csv --output results.csv
+Clone the client's repos into one folder, then:
 
+```
+python3 scan_repos.py repos --client "Client A" --out client-a.csv
+python3 threatbot.py client-a.csv --advisories advisory-database --php-advisories php-advisories
+```
 
-Sample output:
+It reads lock files for PHP, JavaScript, .NET and Python, and shows which repos use each package. It prints a `Check:` line for anything it couldn't read. Add `--internet-facing` for public apps. PHP itself isn't in lock files, so add a row for it: vendor `PHP Group`, product `PHP`, and the version.
 
-Indicator	Type	Reputation	Source	Last Seen	Classification
-8.8.8.8	IP	Clean	VT, AbuseIPDB	2025-10-25	benign
-bad-domain.biz	Domain	Malicious	OTX, VT	2025-10-24	phishing
-Configuration
+## The CSV
 
-Copy .env.example to .env
+| Column | Notes |
+|---|---|
+| `client`, `vendor`, `product` | Required. |
+| `version` | The exact version, such as `10.2.8-h3` or `13.1-48.47`. If blank, products go to "needs a person to check" and packages are skipped with a warning. |
+| `ecosystem` | Only for open source packages: `npm`, `PyPI`, `Maven`, `Go` and so on. Leave blank for everything else. |
+| `internet_facing` | `yes` or `no`. Changes the ranking. |
+| `managed` | `yes` for cloud services the vendor patches, such as Okta or S3. They're listed in the brief but not checked. |
+| `aliases` | Other names for the product, separated by `;`. Useful after a rebrand. |
+| `asset`, `owner` | Shown in the brief. |
 
-Add your API keys:
+## How it ranks
 
-VIRUSTOTAL_API_KEY=yourkey
-ABUSEIPDB_API_KEY=yourkey
-OTX_API_KEY=yourkey
+- **Act today:** known to be exploited, and either internet-facing or used in ransomware attacks
+- **This week:** known to be exploited, or 10%+ EPSS, or critical
+- **Plan it:** everything else
 
-Architecture
-[Indicators] → [Enrichment APIs] → [Normalization] → [Output Formatter]
+To change this, edit `rank()` in `threatbot.py`.
 
+## Limits
 
-Each API module runs in parallel to speed up enrichment.
-Results are merged and deduplicated by indicator type.
+- Firewalls, servers and apps are checked only against CISA's known-exploited list. A new critical CVE that isn't on that list yet won't appear. Open source packages are checked against every published advisory in OSV or GitHub's database.
+- "Ruled out" means the vendor's record doesn't list that version as affected. End-of-life versions are sometimes left out of those records.
+- It doesn't know that some CVEs need a certain setup. For example, PHP CVE-2024-4577 only affects PHP running in CGI mode on Windows.
+- It doesn't know when a version is out of support. Old versions can look clean because nobody publishes fixes for them anymore.
+- Packages are only as accurate as the advisory data. GitHub and the vendor sometimes list different version ranges for the same CVE.
+- It doesn't know about workarounds, disabled features or special editions such as FIPS.
+- Confirm the upgrade target in the vendor's advisory before anyone patches.
 
-Roadmap
+## Client data
 
- Add integration with Slack/Teams for automated enrichment sharing
+`stack.csv`, `brief.md`, `findings.json` and `.threatbot_seen.json` describe a client's weak spots. Keep them out of public repos. `--ai` sends the top matches, including client names, to Anthropic's API, and `--slack` posts the brief to your channel, so get the client's permission first.
 
- Add YARA-L rules output support
+## Tests
 
- Add enrichment for WHOIS and passive DNS
-
- Containerize with Docker
-
-Running tests
-pytest tests/
-
-License
-
-MIT License.
-API results and example data are for demonstration only — do not use in production without verifying terms of service.
-
-Utilize Houndoom from Ivan 
-
-Why this project?
-
-Security operations teams waste time manually pulling intel from multiple sources.
-This project shows how simple automation can streamline that workflow — and highlights scripting, API integration, and security analysis skills.
+```
+python3 -m unittest test_threatbot.py
+```
