@@ -19,6 +19,18 @@ One message a day. Each system shows the fix, who owns it, and why it's urgent. 
 
 ![Slack alert listing six systems to fix today, with CISA deadlines and three buttons](docs/slack-alert.png)
 
+**Update status** lets the team say who is working on what. It takes a ticket link from any tool.
+
+![Update status form with choices for working on it, fixed and accept the risk](docs/slack-update-status.png)
+
+**Fixed** gets checked. The bot tests the new version against the CVEs, and keeps the system open if it's still affected.
+
+![Thread where the bot accepts two fixes and rejects three because the version is still affected](docs/slack-fix-check.png)
+
+**CISO summary** sends a private brief for each client to whoever clicks it.
+
+![Private message from Threat Bot with a risk brief for each company](docs/slack-ciso-summary.png)
+
 ### 2. The report has the technical detail
 
 Filter by client or priority, open the CVEs behind each item, and copy any item as a ticket.
