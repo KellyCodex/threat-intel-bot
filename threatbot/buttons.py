@@ -10,7 +10,7 @@ import re
 import threading
 from pathlib import Path
 
-from . import engine, executive, feeds, slack, status
+from . import engine, executive, feeds, safety, slack, status
 from .engine import plural
 from .versions import release_key
 
@@ -380,6 +380,13 @@ def listen(bot_token, app_token, github_token="", allowed=(), **sources):
     from slack_bolt import App
     from slack_bolt.adapter.socket_mode import SocketModeHandler
     app = App(token=bot_token)
+
+    @app.middleware
+    def stop_if_paused(next):
+        if safety.paused():
+            print("Paused, so that click was ignored.")
+        else:
+            next()
 
     @app.action("scan_github")
     def scan_clicked(ack, body, client):

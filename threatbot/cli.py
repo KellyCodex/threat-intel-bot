@@ -10,7 +10,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from . import ai, buttons, demo, engine, executive, github, report, scan, slack
+from . import ai, buttons, demo, engine, executive, github, report, safety, scan, slack
 
 SETTINGS = Path(".env")
 OUTPUT = Path("output")
@@ -33,6 +33,8 @@ def setting(name):
 def save_setting(name, value):
     lines = SETTINGS.read_text(encoding="utf-8-sig").splitlines() if SETTINGS.exists() else []
     lines = [x for x in lines if x.partition("=")[0].strip() != name] + [f"{name}={value}"]
+    SETTINGS.touch()
+    safety.private(SETTINGS)  # before the keys go in
     SETTINGS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -312,6 +314,10 @@ def main(argv=None):
     c.add_argument("--internet-facing", action="store_true")
     c.set_defaults(go=scan_repos)
     a = p.parse_args(argv)
+    if safety.paused():
+        sys.exit("Threat Bot is paused. Resume it from Master of Puppets, or delete the PAUSED file.")
+    if SETTINGS.exists():
+        safety.private(SETTINGS)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from threatbot import ai, cli, engine, executive, feeds, impact, matching, report, slack
+from threatbot import ai, cli, engine, executive, feeds, impact, matching, report, safety, slack
 
 LOG4J = "org.apache.logging.log4j:log4j-core"
 HEADER = "client,asset,vendor,product,version,ecosystem,internet_facing,managed\n"
@@ -192,6 +192,24 @@ class Executive(Base):
     def test_clients_with_similar_names_get_their_own_file(self):
         used = set()
         self.assertEqual([executive.filename(n, used) for n in ("A&B", "a b")], ["a-b.html", "a-b-2.html"])
+
+
+class Safety(Base):
+    def test_paused_bot_refuses_to_run(self):
+        safety.STOP.write_text("")
+        with self.assertRaisesRegex(SystemExit, "paused"):
+            cli.main(["run"])
+
+    def test_keys_are_private_and_pages_cannot_phone_home(self):
+        cli.save_setting("X", "1")
+        if cli.os.name != "nt":
+            self.assertEqual(cli.SETTINGS.stat().st_mode & 0o077, 0)
+        result = self.run_rows()
+        for page in (report.html(result), executive.html(result["clients"][0], result)):
+            self.assertIn("default-src 'none'", page)
+
+    def test_a_request_with_keys_never_follows_a_redirect(self):
+        self.assertIsNone(safety.NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.example"))
 
 
 class Slack(Base):

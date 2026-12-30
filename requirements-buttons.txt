@@ -1,1 +1,8 @@
-slack_bolt>=1.21,<2
+slack-bolt==1.31.2 \
+    --hash=sha256:521d99d5ea2f819a100165bb4a7f84a0f6115ebe303802665bb9cc811c138598 \
+    --hash=sha256:7c6029c4670a9330826d48cc8190b2d717c66befeb708cbd6bda628624df7735
+    # via -r requirements-buttons.in
+slack-sdk==3.53.0 \
+    --hash=sha256:6f888678c026d06872d583b3b3cfc9f069b4431fbca1e97f953f50fd6d7ae6bb \
+    --hash=sha256:ff29e1276e021bf28450269b8035561e9004f2cee4a219c2a3d0ba0fd5744259
+    # via slack-bolt
