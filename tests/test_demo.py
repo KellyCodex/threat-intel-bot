@@ -73,7 +73,8 @@ class Schedule(Base):
                 mock.patch("builtins.input", side_effect=answers), mock.patch("builtins.print"), \
                 mock.patch.object(cli.subprocess, "run", return_value=done) as call:
             cli.main(["schedule"])
-        return [base64.b64decode(c.args[0][-1]).decode("utf-16-le") for c in call.call_args_list]
+        return [base64.b64decode(c.args[0][-1]).decode("utf-16-le") for c in call.call_args_list
+                if "-EncodedCommand" in c.args[0]]  # Windows also runs icacls to lock .env
 
     def test_sets_a_weekday_task_and_can_test_it(self):
         scripts = self.run_it("8:15", "y", "y")
