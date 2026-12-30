@@ -30,7 +30,8 @@ def http_json(url, body=None, headers=None, tries=3):
     head = {"User-Agent": "threatbot/2.0", "Content-Type": "application/json", **(headers or {})}
     for attempt in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data, head), timeout=60) as r:
+            opener = safety.direct.open if headers else urllib.request.urlopen  # headers can hold keys
+            with opener(urllib.request.Request(url, data, head), timeout=60) as r:
                 raw = r.read().decode()
                 return json.loads(raw) if raw.startswith(("{", "[")) else raw
         except Exception:

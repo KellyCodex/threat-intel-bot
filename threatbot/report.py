@@ -3,6 +3,7 @@ import datetime as dt
 from html import escape
 
 from .engine import PRIORITIES, TRIAGE, counts, cve_link, plural, reasons
+from .safety import CSP
 
 LABEL = {"P1": "Act today", "P2": "This week", "P3": "Scheduled"}
 STEPS = ["Confirm the version and whether the asset is exposed.",
@@ -113,7 +114,7 @@ def html(report, ai_text=None):
     options = "".join(f"<option>{e(c['name'])}</option>" for c in report["clients"])
     toggles = "".join(f'<label><input type="checkbox" value="{p}" checked>{p} {LABEL[p]}</label>' for p in PRIORITIES)
     parts = [
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + CSP +
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Threat brief: {e(long_date(report['date']))}</title><style>{CSS}</style></head><body>",
         f"<header><h1>Threat brief</h1><p>{e(long_date(report['date']))}</p></header><main>",

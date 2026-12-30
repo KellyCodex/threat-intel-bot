@@ -215,6 +215,17 @@ For PHP packages, download [FriendsOfPHP/security-advisories](https://github.com
 
 Stack files and reports describe a client's weak spots. Git ignores `stacks`, `output` and `.env`, but the GitHub website's upload page does not, so don't drag those in. Package names and versions go to OSV, and CVE numbers go to EPSS. `--slack` sends the alert to your channel, and the CISO summary button sends briefs through Slack. The keys in `.env` are stored as plain text, so protect the computer they're on. `--ai` adds an opening written by Claude and sends the top findings, including client names, to Anthropic.
 
+## Security built in
+
+- Only your Windows account can open `.env`. The bot resets that every time it runs.
+- Keys go straight to Slack, GitHub or Anthropic. If one of those tries to redirect a request that carries a key, the bot stops.
+- Reports and briefs can't load or send anything over the internet, even if a CVE record contains something nasty.
+- `slack_bolt` and its parts are locked to exact versions, and pip refuses a copy that doesn't match its fingerprint. So are the GitHub Actions.
+- A file named `PAUSED` in this folder stops every run and button.
+- The AI opening is optional, has no tools, and is thrown away if it names a CVE that wasn't matched.
+
+If a Slack key leaks, use **Revoke All OAuth Tokens** on the app's **OAuth & Permissions** page, then install the app again. Reinstalling by itself keeps the old key working.
+
 ## Development
 
 ```

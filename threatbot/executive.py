@@ -7,7 +7,7 @@ because a version check can't show whether anyone got in.
 """
 import re
 
-from . import impact, status
+from . import impact, safety, status
 from .engine import by_system, counts
 from .report import e, long_date
 
@@ -161,7 +161,7 @@ def html(client, report):
     notes = f"<p class=notes>{e(s['notes'])}</p>" if s["notes"] else ""
     subject = f"Security risk brief: {s['headline'][:1].lower() + s['headline'][1:]}"
     return (
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' + safety.CSP +
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Security risk brief: {e(client['name'])}</title><style>{CSS}</style></head><body>"
         '<aside><p><strong>Draft.</strong> Click any text to edit it. Save the page as a PDF, then attach it to the '
