@@ -1,0 +1,9 @@
+# Client data and secrets never belong in the repo
+.env
+stacks/*
+!stacks/README.md
+output/
+.threatbot/
+
+__pycache__/
+daily.bat
