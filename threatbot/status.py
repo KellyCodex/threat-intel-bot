@@ -22,7 +22,10 @@ def key(item):
 
 def load():
     if FILE.exists():
-        return json.loads(FILE.read_text(encoding="utf-8"))
+        data = json.loads(FILE.read_text(encoding="utf-8"))
+        for s in data["systems"].values():
+            s.pop("name", None)  # older versions saved the Slack username, which can come from an email address
+        return data
     return {"systems": {}, "versions": {}}
 
 
@@ -36,10 +39,10 @@ def urgent_cves(item):
     return sorted(f["cve"] for f in item["cves"] if f["priority"] <= item["priority"])
 
 
-def record(item, kind, user, name, today, link="", note="", until=None):
+def record(item, kind, user, today, link="", note="", until=None):
     with lock:
         data = load()
-        data["systems"][key(item)] = {"kind": kind, "user": user, "name": name, "date": today.isoformat(), "link": link,
+        data["systems"][key(item)] = {"kind": kind, "user": user, "date": today.isoformat(), "link": link,
                                       "note": note, "until": until, "cves": urgent_cves(item)}
         save(data)
 

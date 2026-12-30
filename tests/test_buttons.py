@@ -212,7 +212,7 @@ class Status(Base):
     def body(self, kind="working", version="", until=None, link="", note="", user="U1"):
         def value(v, part="value"):
             return {"value": {part: v}}
-        return {"user": {"id": user, "name": "sam"}, "view": {
+        return {"user": {"id": user, "name": "sam.lastname"}, "view": {
             "id": "V", "hash": "h", "private_metadata": json.dumps({"key": self.key, "channel": "C1", "ts": "9.9"}),
             "state": {"values": {"systems": value([{"value": "0"}], "selected_options"), "link": value(link),
                                  "note": value(note), "until": value(until, "selected_date"), "version": value(version),
@@ -226,8 +226,8 @@ class Status(Base):
         self.assertIn("pick *Fixed*", self.web.texts("chat_postMessage")[-1])
         text = slack.message(self.run_on(dt.date(2026, 1, 6)))
         self.assertIn("1 in progress", text["text"])
-        self.assertIn("sam is on it since Jan 5, <https://jira.example/X-1|ticket>", json.dumps(text))
-        self.assertNotIn("<@U1>", json.dumps(text))  # quiet days don't ping anyone
+        self.assertIn("<@U1> is on it since Jan 5, <https://jira.example/X-1|ticket>", json.dumps(text))
+        self.assertNotIn("lastname", json.dumps(text) + status.FILE.read_text())  # Slack usernames can come from an email
         text = slack.message(self.run_on(dt.date(2026, 1, 8)))
         self.assertIn("1 needs an update", text["text"])
         self.assertIn("<@U1>, no update for 3 days", json.dumps(text))

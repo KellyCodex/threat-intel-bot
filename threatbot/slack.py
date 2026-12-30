@@ -109,9 +109,9 @@ def item_text(i, today, first_run, triage_all):
 
 
 def status_text(i):
-    """One short line for a system someone has already dealt with. Uses names, so nobody is pinged daily."""
+    """One short line for a system someone has already dealt with. Slack shows the @ as their display name."""
     s = i["status"]
-    who, name = clean(s["name"]), f"*{clean(i['asset'])}*"
+    who, name = f"<@{s['user']}>", f"*{clean(i['asset'])}*"
     link = f", <{s['link']}|ticket>" if s["link"] else ""
     note = f": {clean(s['note'])}" if s["note"] else ""
     if s["kind"] == "working":

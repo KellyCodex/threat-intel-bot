@@ -172,7 +172,7 @@ def form_errors(a, user, allowed, today):
 def on_submit(web, body, today=None, **sources):
     """Saves the status, says so in the thread, and redraws the alert."""
     today, meta, a = today or dt.date.today(), json.loads(body["view"]["private_metadata"]), answers(body["view"])
-    user, name = body["user"]["id"], body["user"].get("name") or body["user"].get("username") or "Someone"
+    user = body["user"]["id"]
     channel, ts = meta["channel"], meta["ts"]
     alert = read(meta["key"], "alert")
     if not alert:
@@ -180,10 +180,10 @@ def on_submit(web, body, today=None, **sources):
     items = [targets(alert["report"])[n] for n in a["systems"]]
     try:
         if a["kind"] == "fixed":
-            text = check_fix(items[0], a["version"], alert["rows"], user, name, today, sources)
+            text = check_fix(items[0], a["version"], alert["rows"], user, today, sources)
         else:
             for i in items:
-                status.record(i, a["kind"], user, name, today, a["link"], a["note"], a["until"])
+                status.record(i, a["kind"], user, today, a["link"], a["note"], a["until"])
             what = "is working on" if a["kind"] == "working" else f"accepted the risk until {slack.short(a['until'])} for"
             text = f"<@{user}> {what} *{slack.clean(', '.join(i['asset'] for i in items))}*." + \
                 (f" {slack.clean(a['note'])}" if a["note"] else "") + (f" <{a['link']}|Ticket>" if a["link"] else "")
@@ -199,7 +199,7 @@ def on_submit(web, body, today=None, **sources):
         private(web, channel, user, "That status update didn't fully go through. Check the alert, then try again.")
 
 
-def check_fix(item, version, rows, user, name, today, sources):
+def check_fix(item, version, rows, user, today, sources):
     """Tests a claimed fix. The system is only marked fixed if the new version clears every urgent CVE."""
     label = f"*{slack.clean(item['asset'])}*"
     said = f"<@{user}> says {label} now runs {slack.clean(version)}."
@@ -211,12 +211,12 @@ def check_fix(item, version, rows, user, name, today, sources):
     listed = {f["cve"] for f in item["cves"]}
     unsure = [f for f in unsure if f["cve"] in listed]
     if left or unsure:
-        status.record(item, "working", user, name, today, note=f"now on {version}")
+        status.record(item, "working", user, today, note=f"now on {version}")
         cves = ", ".join(f["cve"] for f in (left or unsure)[:3])
         return f"{said} :warning: " + (f"That version still has {plural(len(left), 'serious CVE')}: {cves}. It stays open."
                                        if left else f"The records don't settle {cves} for that version. It stays open "
                                                     "until someone checks the vendor's advisory.")
-    status.record(item, "fixed", user, name, today, note=f"now on {version}")
+    status.record(item, "fixed", user, today, note=f"now on {version}")
     return f"{said} :white_check_mark: Checked: that clears every serious CVE for this system."
 
 
