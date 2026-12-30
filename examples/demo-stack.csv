@@ -1,0 +1,10 @@
+client,asset,vendor,product,version,internet_facing,owner,used_for,data,if_down,repo,ecosystem,managed,aliases
+Larkfield Benefits (demo),Office firewall,Palo Alto Networks,PAN-OS,10.2.18-h12,yes,IT lead,Protects the office network from the internet,"None stored, but it could be a way into other systems",The office loses internet access and remote work,,,,
+Larkfield Benefits (demo),Claims team wiki,Atlassian,Confluence Data Center,9.2.25,yes,IT lead,Holds claims procedures and guides,Claims procedures and staff contact details,Claims staff lose their guides,,,,Confluence
+Larkfield Benefits (demo),Enrollment website,Meta,react-server-dom-webpack,19.2.8,yes,Dev lead,Where members sign up for benefits,"Member names, Social Security numbers and health plan choices",Members can't enroll or change plans,,npm,,
+Larkfield Benefits (demo),Insurer file transfer,Progress,MOVEit Transfer,2026.0.4,yes,IT lead,Sends enrollment files to insurers,Member enrollment and payroll deduction files,Insurers stop getting enrollment updates,,,,
+Larkfield Benefits (demo),Sign-on,Okta,Okta,,yes,IT lead,Staff sign-in,Staff sign-in details,Staff can't sign in,,,yes,
+Halden Base Utilities (demo),Control center firewall,Fortinet,FortiOS,7.4.10,yes,Network lead,Separates power and water controls from the internet,"None stored, but it could be a way into control systems",Operators can't watch power and water service to base customers,,,,
+Halden Base Utilities (demo),Operator remote access,Citrix,NetScaler ADC,13.1-64.23,yes,Network lead,Lets operators sign in from off site,Operator sign-in details,On-call operators can't connect remotely,,,,NetScaler;ADC;Application Delivery Controller
+Halden Base Utilities (demo),Contractor remote support,ConnectWise,ScreenConnect,26.6.4,yes,Field services lead,Lets repair contractors reach site equipment,Site diagrams and controlled defense information,Repairs need someone on site,,,,
+Halden Base Utilities (demo),Outage reporting site,Django,django,5.2.18,yes,Dev lead,Where base customers report outages,"Customer names, contact details and base addresses",Base customers can't report outages online,,PyPI,,
