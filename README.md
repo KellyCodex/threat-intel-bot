@@ -2,14 +2,38 @@
 
 Threat Bot checks what your clients run against live vulnerability feeds and tells responders what to fix first.
 
-![Two items from the report, using the made-up demo companies](docs/report.png)
-
 - **One action per asset.** Ten CVEs on one firewall become one upgrade, not ten alerts.
 - **Exploited first.** Priorities come from real-world exploitation and exposure, not only CVSS.
 - **Compromise checks.** It flags when to look for an attacker before patching, including CVEs that CISA marks for forensic triage.
 - **Honest about gaps.** If a feed fails or a version is unclear, the report says so. It never shows that as an all-clear.
 
 It reads public feeds, your CSV and, if you connect it, package lists from GitHub. It never changes a repo or touches client systems.
+
+## What it looks like
+
+These use the made-up demo companies. The CVEs are real.
+
+### 1. The Slack alert tells responders what to fix first
+
+One message a day. Each system shows the fix, who owns it, and why it's urgent. The buttons track work, scan GitHub and send the CISO a summary.
+
+![Slack alert listing six systems to fix today, with CISA deadlines and three buttons](docs/slack-alert.png)
+
+### 2. The report has the technical detail
+
+Filter by client or priority, open the CVEs behind each item, and copy any item as a ticket.
+
+![Report with a count of urgent items for each client, then the systems to fix](docs/report.png)
+
+### 3. The brief gives executives the business risk
+
+Page 1 covers brand, legal, finance, operations, customers and staff. The CISO edits it in the browser before sending.
+
+![Page 1 of the executive brief, with the risk level and what it means for each part of the business](docs/brief-business-risk.png)
+
+Page 2 has possible fines, reporting deadlines and the systems involved.
+
+![Page 2 of the executive brief, with possible fines and a table of systems](docs/brief-details.png)
 
 ## Quick start
 
