@@ -1,5 +1,7 @@
 # Threat Bot
 
+[![Tests](https://github.com/KellyCodex/threat-intel-bot/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/KellyCodex/threat-intel-bot/actions/workflows/tests.yml)
+
 Threat Bot checks what your clients run against live vulnerability feeds and tells responders what to fix first.
 
 - **One action per asset.** Ten CVEs on one firewall become one upgrade, not ten alerts.
