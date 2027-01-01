@@ -29,6 +29,8 @@ jobs:
           docker compose run --rm --entrypoint sh threat-bot -c 'ls -A && test "$(id -u)" = 1000 && test ! -e .env'
       - name: It can't change its own code
         run: docker compose run --rm --entrypoint sh threat-bot -c '! touch threatbot/cli.py'
+      - name: The Slack buttons' package is there
+        run: docker compose run --rm --entrypoint python threat-bot -c 'import slack_bolt.adapter.socket_mode, threatbot.buttons'
       - name: It refuses to start without Slack
         run: docker compose run --rm threat-bot serve 2>&1 | tee out.txt; grep "Slack isn't set up" out.txt
       - name: The demo writes a real report
@@ -41,4 +43,3 @@ jobs:
           docker compose up -d --wait --wait-timeout 150
           docker compose logs
           docker compose down
-      - run: docker buildx imagetools inspect python:3.13-slim | head -4
