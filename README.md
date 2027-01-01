@@ -106,6 +106,26 @@ python -m threatbot connect
 
 On Windows, double-click `7 - Post every morning.bat`. It asks for a time, then sets up a weekday task that posts the alert and turns the buttons on. Stay signed in to Windows. If the computer is asleep or off, the alert posts when it's next on. To stop it, run `python -m threatbot schedule --off`.
 
+## Run it in Docker
+
+This runs the same alert and buttons on any always-on computer or server, with no Windows needed.
+
+1. Put your stack CSV files in `stacks`.
+2. Copy `.env.example` to `.env` and fill in the Slack lines. `ALERT_TIME` and `TZ` set when it posts.
+3. Run `docker compose up -d --build`.
+
+| To do this | Run |
+|---|---|
+| Try the demo without Slack | `docker compose run --rm threat-bot run --demo` |
+| Post an alert now | `docker compose exec threat-bot python -m threatbot run --slack` |
+| Copy the reports out | `docker compose cp threat-bot:/app/output ./output` |
+| See if it's healthy | `docker compose ps` |
+| Stop it | `docker compose down` |
+
+If it's off at the alert time, it catches up when it's back on. If an alert fails, Docker shows the bot as unhealthy until the next one works. Run it in one place only, or you'll get two alerts.
+
+The container has no admin rights, can't change its own code, and can only write to its reports and memory. Keys and client files are never copied into it.
+
 ## Show it to someone
 
 `6 - Post a fresh demo.bat` builds two made-up companies around whatever CISA listed and vendors published most recently, then posts the alert. The CVEs are real. The companies and their versions aren't. Each demo is saved to `output/demo-stack.csv`.
@@ -240,6 +260,7 @@ python -m unittest discover -v
 | `engine.py` | Sets priorities and groups CVEs into actions |
 | `github.py` | Reads package lists from GitHub |
 | `buttons.py` | Answers the Slack buttons |
+| `serve.py` | Runs the alert and buttons in Docker |
 | `demo.py` | Builds demo companies from the newest CVEs |
 | `status.py` | Remembers who is working on what |
 | `impact.py` | Turns each system's data and purpose into the risk for each team |
