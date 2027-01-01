@@ -1,0 +1,6 @@
+# Nothing goes in the image unless it's listed here, so keys and client data can't.
+*
+!threatbot
+!examples
+!requirements-buttons.txt
+**/__pycache__

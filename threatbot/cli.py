@@ -10,7 +10,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from . import ai, buttons, demo, engine, executive, github, report, safety, scan, slack
+from . import ai, buttons, demo, engine, executive, github, report, safety, scan, serve, slack
 
 SETTINGS = Path(".env")
 OUTPUT = Path("output")
@@ -166,6 +166,19 @@ def schedule(a):
               "Started. Check Slack in a minute or two. If nothing shows up, look in output\\daily-log.txt.")
 
 
+def serve_all(_):
+    buttons_on = bool(setting("SLACK_BOT_TOKEN") and setting("SLACK_APP_TOKEN"))
+    if not setting("SLACK_WEBHOOK_URL") and not (setting("SLACK_BOT_TOKEN") and setting("SLACK_CHANNEL")):
+        sys.exit("Slack isn't set up yet. Copy .env.example to .env and fill in the Slack lines.")
+    serve.serve(setting("ALERT_TIME") or "07:30", setting("DEMO_ALERTS").lower() in ("1", "true", "yes"), buttons_on)
+
+
+def health(_):
+    ok, why = serve.health()
+    print(why)
+    sys.exit(0 if ok else 1)
+
+
 def listen(a):
     bot, app = setting("SLACK_BOT_TOKEN"), setting("SLACK_APP_TOKEN")
     if not (bot and app):
@@ -307,6 +320,10 @@ def main(argv=None):
     d = sub.add_parser("schedule", help="post the alert every weekday morning (Windows)")
     d.add_argument("--off", action="store_true", help="stop the daily alert")
     d.set_defaults(go=schedule)
+    v = sub.add_parser("serve", help="post every weekday morning and answer the buttons, without Windows (used by Docker)")
+    v.set_defaults(go=serve_all)
+    h = sub.add_parser("health", help="say whether serve is working")
+    h.set_defaults(go=health)
     c = sub.add_parser("scan", help="build a stack CSV from a folder of cloned repos")
     c.add_argument("folder")
     c.add_argument("--client", required=True)

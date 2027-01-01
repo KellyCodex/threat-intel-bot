@@ -17,3 +17,28 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -v
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      - name: It runs without admin rights, and no keys were copied in
+        run: |
+          docker compose run --rm --entrypoint sh threat-bot -c 'ls -A && test "$(id -u)" = 1000 && test ! -e .env'
+      - name: It can't change its own code
+        run: docker compose run --rm --entrypoint sh threat-bot -c '! touch threatbot/cli.py'
+      - name: It refuses to start without Slack
+        run: docker compose run --rm threat-bot serve 2>&1 | tee out.txt; grep "Slack isn't set up" out.txt
+      - name: The demo writes a real report
+        run: |
+          docker compose run --rm threat-bot run --demo
+          docker compose run --rm --entrypoint sh threat-bot -c 'ls -lR output && grep -q "CVE-" output/report.html && grep -q "Company A" output/brief.md'
+      - name: It starts and reports healthy
+        run: |
+          echo "SLACK_WEBHOOK_URL=https://example.invalid/not-real" > .env
+          docker compose up -d --wait --wait-timeout 150
+          docker compose logs
+          docker compose down
+      - run: docker buildx imagetools inspect python:3.13-slim | head -4
